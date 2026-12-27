@@ -79,6 +79,13 @@ func main() {
         })
     }
 
-    fmt.Println("OSLC content negotiation listening on 127.0.0.1:3000")
-    log.Fatal(http.ListenAndServe("127.0.0.1:3000", nil))
+    // Listen address is configurable so the container image can bind 0.0.0.0
+    // (required for published ports to reach the server); the default preserves
+    // the historical behavior.
+    listen := os.Getenv("CONNEGO_LISTEN")
+    if listen == "" {
+        listen = "127.0.0.1:3000"
+    }
+    fmt.Println("OSLC content negotiation listening on " + listen)
+    log.Fatal(http.ListenAndServe(listen, nil))
 }
